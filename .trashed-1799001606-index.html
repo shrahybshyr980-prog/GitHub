@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a66ee">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دفتر الحسابات">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>دفتر الحسابات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e3eef7;--card:#fff;--tx:#1b2430;--mut:#6b7686;--bd:#d5dee8;--pri:#1f6feb;--priT:#fff;--red:#d1342f;--grn:#1a8a4a;--inp:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#1a232e;--tx:#e8edf3;--mut:#93a0b0;--bd:#2b3441;--pri:#4c8dff;--red:#ff6b64;--grn:#42c27a;--inp:#121821;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--card:#1a232e;--tx:#e8edf3;--mut:#93a0b0;--bd:#2b3441;--pri:#4c8dff;--red:#ff6b64;--grn:#42c27a;--inp:#121821;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,Arial,sans-serif;font-size:16px;line-height:1.6}
+#app{max-width:900px;margin:0 auto;padding:14px 14px 100px}
+h1,h2{margin:0}h1{font-size:1.3rem}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 14px;border-radius:9px}
+button.p{background:var(--pri);color:var(--priT);border-color:var(--pri);font-weight:600}
+button.d,.r{color:var(--red)}.gn{color:var(--grn)}.mut{color:var(--mut)}.ctr{text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.st{background:#2457d6;color:#fff;border-radius:12px;aspect-ratio:1/.85;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;overflow:hidden;text-decoration:none}
+.st small{font-size:.8rem;opacity:.92;line-height:1.2}.st b{font-size:clamp(.95rem,4.5vw,1.35rem);overflow-wrap:anywhere;line-height:1.3}.st i{font-style:normal;font-size:.7rem;opacity:.85}
+.k1{background:#e8710a}.k2{background:#8e44ad}.k3{background:#2457d6}.k4{background:#1a8a4a}.k5{background:#0e8f8f}.k6{background:#d1342f}.k7{background:#c2185b}
+.st.k8{background:var(--card);color:var(--pri);border:2px dashed var(--pri);cursor:pointer;font-weight:700}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--inp);color:var(--tx)}
+.row,.row2{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 14px;margin-bottom:8px}
+.row{cursor:pointer}.row small,.row2 small{display:block;color:var(--mut)}.row2>div:first-child{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}table.w{min-width:520px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:right}th{color:var(--mut);font-size:.85rem}
+.tl{display:flex;gap:8px;margin-bottom:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
+.nav a{flex:1;text-align:center;font-size:.72rem;color:var(--mut);text-decoration:none;line-height:1.3}.nav a span{display:block;font-size:1.3rem}.nav a.on{color:var(--pri);font-weight:700}
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.box{background:var(--card);width:100%;max-width:520px;max-height:92%;overflow:auto;padding:16px;border-radius:16px 16px 0 0}
+@media(min-width:600px){.ov{align-items:center}.box{border-radius:16px}}
+label{display:block;margin-bottom:10px;font-size:.9rem;color:var(--mut)}
+.acts{display:flex;gap:8px;margin-top:6px}
+@media print{.np,#modal{display:none!important}body{background:#fff;color:#000}#app{padding:0}.st{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.row2{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<script>
+const $=s=>document.querySelector(s);
+const K='accts_v1';
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.cats)return d}catch(e){}
+ return{cats:['مصاريف المنزل','مصاريف التبريد','مصاريف المزرعة 1','مصاريف المزرعة 2','مصاريف المزرعة 3','مصاريف الضيوف','مصاريف إضافية'].map((n,i)=>({id:'k'+i,n})),inc:[],exp:[],ppl:[]}}
+let db=load();const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const pre=(x,p)=>x.d&&x.d.startsWith(p);
+const byD=(a,b)=>a.d<b.d?-1:a.d>b.d?1:0;
+function tot(p=''){const r={inc:0,rec:0,exp:0,debt:0};
+ db.inc.filter(x=>pre(x,p)).forEach(x=>r.inc+=+x.a);db.exp.filter(x=>pre(x,p)).forEach(x=>r.exp+=+x.a);
+ db.ppl.forEach(q=>q.e.filter(x=>pre(x,p)).forEach(x=>x.k=='rec'?r.rec+=+x.a:r.debt+=+x.a));
+ r.bal=r.inc+r.rec-r.exp;return r}
+function pc(q){let d=0,r=0;q.e.forEach(x=>x.k=='rec'?r+=+x.a:d+=+x.a);return{d,r,m:d-r}}
+const T=(l,v,c)=>`<div class="st ${c}"><small>${l}</small><b>${fmt(v)}</b><i>دج</i></div>`;
+const H=(t,b)=>`<div class="top"><h1>${t}</h1><div class="bar np">${b||''}</div></div>`;
+const R=(t,s,a,c,ed,dl)=>`<div class="row2"><div><b>${t}</b><small>${s}</small></div><div class="${c}"><b>${fmt(a)}</b></div><div class="np"><button onclick="${ed}">✎</button> <button class="d" onclick="${dl}">🗑</button></div></div>`;
+const none=t=>`<p class="mut ctr">${t}</p>`;
+function pr(t){const o=document.title;document.title=t;try{print()}catch(e){}document.title=o}
+
+const NAV=[['home','🏠','الرئيسية'],['inc','&nbsp;','المداخيل'],['exp','🧾','المصاريف'],['debt','👥','الديون'],['rep','📊','التقارير']];
+function render(){const h=location.hash.slice(1);let v;
+ if(h=='inc')v=vInc();else if(h=='exp')v=vExp();else if(h=='debt')v=vDebt();else if(h=='rep')v=vRep();
+ else if(h[0]=='x'&&db.cats.find(c=>c.id==h.slice(1)))v=vCat(h.slice(1));
+ else if(h[0]=='p'&&db.ppl.find(c=>c.id==h.slice(1)))v=vPer(h.slice(1));
+ else v=vHome();
+ const act=['inc','exp','debt','rep'].includes(h)?h:/^x/.test(h)?'exp':/^p/.test(h)?'debt':'home';
+ $('#app').innerHTML=v+`<div class="nav np">${NAV.map(n=>`<a href="#${n[0]}" class="${n[0]==act?'on':''}"><span>${n[1]}</span>${n[2]}</a>`).join('')}</div>`;
+ if(act=='debt'&&$('#pl'))listP()}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+function vHome(){const a=tot(),d=today(),D=tot(d),Mo=tot(d.slice(0,7));let rem=0;db.ppl.forEach(q=>rem+=pc(q).m);
+ const r=(l,x)=>`<tr><td>${l}</td><td class="gn">${fmt(x.inc+x.rec)}</td><td class="r">${fmt(x.exp)}</td><td><b>${fmt(x.bal)}</b></td></tr>`;
+ return H('💼 دفتر الحسابات','')+
+ `<div class="stats">${T('المداخيل',a.inc,'k4')}${T('مقبوض الديون',a.rec,'k5')}${T('المصاريف',a.exp,'k6')}${T('الديون المتبقية',rem,'k1')}${T('إجمالي الديون',a.debt,'k2')}${T('الرصيد المتبقي',a.bal,a.bal<0?'k6':'k3')}</div>
+ <div class="card wrap"><table><tr><th>الفترة</th><th>الدخل</th><th>المصروف</th><th>الصافي</th></tr>${r('اليوم',D)}${r('هذا الشهر',Mo)}${r('الإجمالي',a)}</table></div>
+ <p class="mut">الرصيد = المداخيل + مقبوض الديون − المصاريف. المبالغ المستلمة من الديون تُحتسب تلقائياً، فلا تسجلها ضمن المداخيل حتى لا تتكرر.</p>`}
+
+/* forms */
+let FC,CB;
+function modal(h){$('#modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeM()"><div class="box">${h}</div></div>`}
+function closeM(){$('#modal').innerHTML=''}
+function ask(m,fn){CB=fn;modal(`<p>${m}</p><div class="acts"><button class="p" onclick="CB();closeM()">تأكيد</button><button onclick="closeM()">إلغاء</button></div>`)}
+const err=m=>{const e=$('#er');if(e)e.textContent=m;return false};
+function frm(t,fs,v,fn){FC=fn;modal(`<h2>${t}</h2><br>${fs.map(f=>`<label>${f[1]}${f[2]=='t'?`<textarea id="f_${f[0]}" rows="2">${esc(v[f[0]])}</textarea>`:`<input id="f_${f[0]}" ${f[2]=='n'?'type="number" step="any" inputmode="decimal"':f[2]=='d'?'type="date"':''} value="${esc(v[f[0]])}">`}</label>`).join('')}<div id="er" class="r"></div><div class="acts"><button class="p" onclick="sub()">حفظ</button><button onclick="closeM()">إلغاء</button></div>`)}
+function sub(){const o={};document.querySelectorAll('[id^=f_]').forEach(e=>o[e.id.slice(2)]=e.value.trim());if(FC(o)!==false)closeM()}
+const okA=o=>+o.a>0||err('أدخل مبلغاً أكبر من صفر');
+function del(k,id,pid){ask('حذف هذه العملية؟ ستتحدث الحسابات تلقائياً.',()=>{if(pid){const p=db.ppl.find(x=>x.id==pid);p.e=p.e.filter(x=>x.id!=id)}else db[k]=db[k].filter(x=>x.id!=id);save();render()})}
+
+/* incomes */
+function vInc(){const L=[...db.inc].sort(byD).reverse(),s=L.reduce((t,x)=>t+ +x.a,0);
+ return H('المداخيل','<button class="p" onclick="editInc()">+ مدخول جديد</button>')+`<div class="stats">${T('مجموع المداخيل',s,'k4')}</div>`+
+ (L.length?L.map(x=>R(esc(x.s)||'مدخول',x.d+(x.t?' · '+esc(x.t):''),x.a,'gn',`editInc('${x.id}')`,`del('inc','${x.id}')`)).join(''):none('لا توجد مداخيل بعد'))}
+function editInc(id){const x=id?db.inc.find(y=>y.id==id):{d:today(),a:'',s:'',t:''};
+ frm(id?'تعديل مدخول':'مدخول جديد',[['a','المبلغ','n'],['d','التاريخ','d'],['s','مصدر المبلغ'],['t','ملاحظات','t']],x,o=>{if(!okA(o)||!o.d)return err('أدخل مبلغاً وتاريخاً');o.a=+o.a;if(id)Object.assign(x,o);else db.inc.push({id:uid(),...o});save();render()})}
+
+/* expenses */
+function vExp(){const s={};db.exp.forEach(x=>s[x.c]=(s[x.c]||0)+ +x.a);const tt=db.exp.reduce((t,x)=>t+ +x.a,0);
+ return H('🧾 المصاريف','')+`<div class="card">إجمالي كل المصاريف: <b class="r">${fmt(tt)} دج</b></div><div class="stats">${db.cats.map((c,i)=>`<a class="st k${[1,2,3,5,7,4,6][i%7]}" href="#x${c.id}"><small>${esc(c.n)}</small><b>${fmt(s[c.id]||0)}</b><i>دج</i></a>`).join('')}<div class="st k8" onclick="editCat()">+ خانة جديدة</div></div>`}
+function vCat(id){const c=db.cats.find(x=>x.id==id),L=db.exp.filter(x=>x.c==id).sort(byD).reverse(),s=L.reduce((t,x)=>t+ +x.a,0);
+ return H(esc(c.n),`<button onclick="location.hash='exp'">→ الخانات</button><button class="p" onclick="editExp('${id}')">+ مصروف</button><button onclick="editCat('${id}')">تعديل الاسم</button><button onclick="pr('${esc(c.n)}')">طباعة</button><button class="d" onclick="delCat('${id}')">حذف</button>`)+
+ `<div class="stats">${T('مجموع الخانة',s,'k6')}</div>`+(L.length?L.map(x=>R(esc(x.n)||'مصروف',x.d,x.a,'r',`editExp('${id}','${x.id}')`,`del('exp','${x.id}')`)).join(''):none('لا توجد مصاريف في هذه الخانة'))}
+function editCat(id){const c=id&&db.cats.find(x=>x.id==id);
+ frm(id?'تعديل اسم الخانة':'خانة جديدة',[['n','اسم الخانة']],c||{n:''},o=>{if(!o.n)return err('أدخل الاسم');if(c)c.n=o.n;else db.cats.push({id:'k'+uid(),n:o.n});save();render()})}
+function delCat(id){ask('حذف الخانة مع كل مصاريفها؟',()=>{db.cats=db.cats.filter(x=>x.id!=id);db.exp=db.exp.filter(x=>x.c!=id);save();location.hash='exp';render()})}
+function editExp(cid,id){const x=id?db.exp.find(y=>y.id==id):{c:cid,d:today(),a:'',n:''};
+ frm(id?'تعديل مصروف':'مصروف جديد',[['a','المبلغ','n'],['d','التاريخ','d'],['n','وصف المصروف','t']],x,o=>{if(!okA(o)||!o.d)return err('أدخل مبلغاً وتاريخاً');o.a=+o.a;if(id)Object.assign(x,o);else db.exp.push({id:uid(),c:cid,...o});save();render()})}
+
+/* debts */
+function vDebt(){let d=0,r=0;db.ppl.forEach(q=>{const c=pc(q);d+=c.d;r+=c.r});
+ return H('👥 الديون المستلمة','<button class="p" onclick="editP()">+ شخص جديد</button>')+`<div class="stats">${T('إجمالي الديون',d,'k2')}${T('المستلم',r,'k4')}${T('المتبقي',d-r,'k6')}</div><div class="tl"><input id="q" placeholder="🔍 بحث بالاسم" oninput="listP()"></div><div id="pl"></div>`}
+function listP(){const q=$('#q').value.trim().toLowerCase(),a=db.ppl.filter(p=>!q||p.n.toLowerCase().includes(q));
+ $('#pl').innerHTML=a.length?a.map(p=>{const c=pc(p);return`<div class="row" onclick="location.hash='p${p.id}'"><div><b>${esc(p.n)}</b><small>الدين: ${fmt(c.d)} · المستلم: ${fmt(c.r)}</small></div><div class="${c.m>0?'r':'gn'}"><b>${fmt(c.m)}</b></div></div>`}).join(''):none(db.ppl.length?'لا توجد نتائج':'لا يوجد أشخاص بعد')}
+function vPer(id){const p=db.ppl.find(x=>x.id==id),c=pc(p);let b=0;
+ const L=p.e.map((e,i)=>({...e,i})).sort((a,b)=>byD(a,b)||a.i-b.i).map(e=>{b+=e.k=='rec'?-e.a:+e.a;return{...e,b}});
+ return H(esc(p.n),`<button onclick="location.hash='debt'">→ الديون</button><button class="p" onclick="editPE('${id}','','rec')">+ استلام مبلغ</button><button class="p" onclick="editPE('${id}','','debt')">+ دين جديد</button><button onclick="editP('${id}')">تعديل الاسم</button><button onclick="pr('كشف حساب - ${esc(p.n)}')">طباعة كشف الحساب</button><button class="d" onclick="delP('${id}')">حذف</button>`)+
+ `<div class="stats">${T('إجمالي الدين',c.d,'k2')}${T('المستلم',c.r,'k4')}${T('المتبقي',c.m,c.m>0?'k6':'k4')}</div>
+ <div class="card wrap"><table class="w"><tr><th>التاريخ</th><th>العملية</th><th>ملاحظات</th><th>المبلغ</th><th>المتبقي</th><th class="np"></th></tr>${L.length?L.map(e=>`<tr><td>${e.d}</td><td>${e.k=='rec'?'استلام مبلغ':'دين جديد'}</td><td>${esc(e.t)}</td><td class="${e.k=='rec'?'gn':'r'}">${e.k=='rec'?'−':'+'}${fmt(e.a)}</td><td><b>${fmt(e.b)}</b></td><td class="np"><button onclick="editPE('${id}','${e.id}')">✎</button> <button class="d" onclick="del('e','${e.id}','${id}')">🗑</button></td></tr>`).join(''):'<tr><td colspan="6" class="mut ctr">لا توجد عمليات</td></tr>'}</table></div>`}
+function editP(id){const p=id&&db.ppl.find(x=>x.id==id);
+ frm(id?'تعديل الاسم':'شخص جديد',id?[['n','اسم الشخص']]:[['n','اسم الشخص'],['a','الدين الأولي (اختياري)','n']],p||{n:'',a:''},o=>{if(!o.n)return err('أدخل الاسم');if(p)p.n=o.n;else{const q={id:uid(),n:o.n,e:[]};if(+o.a>0)q.e.push({id:uid(),k:'debt',d:today(),a:+o.a,t:'دين أولي'});db.ppl.unshift(q)}save();render()})}
+function delP(id){ask('حذف هذا الشخص وكل عملياته؟',()=>{db.ppl=db.ppl.filter(x=>x.id!=id);save();location.hash='debt';render()})}
+function editPE(pid,id,k){const p=db.ppl.find(x=>x.id==pid),x=id?p.e.find(y=>y.id==id):{k,d:today(),a:'',t:''};
+ frm((id?'تعديل: ':'')+(x.k=='rec'?'استلام مبلغ':'دين جديد'),[['a','المبلغ','n'],['d','التاريخ','d'],['t','ملاحظات','t']],x,o=>{if(!okA(o)||!o.d)return err('أدخل مبلغاً وتاريخاً');o.a=+o.a;if(id)Object.assign(x,o);else p.e.push({id:uid(),k,...o});save();render()})}
+
+/* reports */
+let RP={m:'month',v:today().slice(0,7)};
+function setM(m){RP={m,v:m=='day'?today():m=='month'?today().slice(0,7):today().slice(0,4)};render()}
+function repRows(){const p=RP.v,o=[];
+ db.inc.filter(x=>pre(x,p)).forEach(x=>o.push({d:x.d,ty:'مدخول',w:x.s||'',a:+x.a,t:x.t||'',c:'gn'}));
+ db.exp.filter(x=>pre(x,p)).forEach(x=>o.push({d:x.d,ty:'مصروف',w:(db.cats.find(c=>c.id==x.c)||{}).n||'',a:-x.a,t:x.n||'',c:'r'}));
+ db.ppl.forEach(q=>q.e.filter(x=>pre(x,p)).forEach(x=>o.push({d:x.d,ty:x.k=='rec'?'استلام دين':'دين جديد',w:q.n,a:x.k=='rec'?+x.a:+x.a,t:x.t||'',c:x.k=='rec'?'gn':'mut'})));
+ return o.sort(byD)}
+function vRep(){const t=tot(RP.v),L=repRows(),s={};db.exp.filter(x=>pre(x,RP.v)).forEach(x=>s[x.c]=(s[x.c]||0)+ +x.a);
+ const ty=RP.m=='day'?'date':RP.m=='month'?'month':'number';
+ return H('📊 التقارير',`<button onclick="pr('تقرير ${RP.v}')">طباعة / PDF</button><button class="p" onclick="xl()">تصدير Excel</button>`)+
+ `<div class="tl np"><select onchange="setM(this.value)"><option value="day" ${RP.m=='day'?'selected':''}>يومي</option><option value="month" ${RP.m=='month'?'selected':''}>شهري</option><option value="year" ${RP.m=='year'?'selected':''}>سنوي</option></select><input type="${ty}" value="${RP.v}" onchange="RP.v=this.value;render()"></div>
+ <div class="card"><b>تقرير: ${esc(RP.v)}</b></div>
+ <div class="stats">${T('المداخيل',t.inc,'k4')}${T('مقبوض الديون',t.rec,'k5')}${T('المصاريف',t.exp,'k6')}${T('ديون جديدة',t.debt,'k2')}${T('الصافي',t.bal,t.bal<0?'k6':'k3')}</div>
+ <div class="card wrap"><b>المصاريف حسب الخانة</b><table>${db.cats.filter(c=>s[c.id]).map(c=>`<tr><td>${esc(c.n)}</td><td class="r">${fmt(s[c.id])}</td></tr>`).join('')||'<tr><td class="mut">لا مصاريف</td></tr>'}</table></div>
+ <div class="card wrap"><b>تفاصيل العمليات</b><table class="w"><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>ملاحظات</th></tr>${L.map(x=>`<tr><td>${x.d}</td><td>${x.ty}</td><td>${esc(x.w)}</td><td class="${x.c}">${fmt(Math.abs(x.a))}</td><td>${esc(x.t)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut ctr">لا توجد عمليات</td></tr>'}</table></div>`}
+function xl(){const rows=[['التاريخ','النوع','البيان','المبلغ','ملاحظات'],...repRows().map(x=>[x.d,x.ty,x.w,Math.abs(x.a),x.t])];
+ const t='\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='report-'+RP.v+'.csv';a.click()}
+
+/* backup */
+function backup(){modal(`<h2>نسخ احتياطي</h2><p class="mut">انسخ النص وخزّنه، أو الصق نسخة سابقة واضغط «استيراد» لاسترجاع البيانات أو نقلها لجهاز آخر.</p><textarea id="bk" rows="8" style="direction:ltr">${esc(JSON.stringify(db))}</textarea><div class="acts"><button class="p" onclick="const t=$('#bk');t.select();document.execCommand('copy')">نسخ</button><button class="d" onclick="impB()">استيراد</button><button onclick="closeM()">إغلاق</button></div>`)}
+function impB(){try{const d=JSON.parse($('#bk').value);if(!d||!d.cats||!d.inc||!d.exp||!d.ppl)throw 0;ask('استبدال كل البيانات الحالية بهذه النسخة؟',()=>{db=d;save();location.hash='';render()})}catch(e){$('#bk').value='النص غير صالح'}}
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
